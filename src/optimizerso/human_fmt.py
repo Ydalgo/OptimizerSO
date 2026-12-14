@@ -298,3 +298,48 @@ def format_snapshots(data: dict[str, Any], cmd: str) -> str:
     for r in data.get("results", []):
         lines.append(f"- {r['kind']} ({r['target']} / {r['key']}): {r['status']} - {r.get('detail', '')}")
     return "\n".join(lines)
+
+
+def format_ram(data: dict[str, Any], cmd: str) -> str:
+    if cmd == "inspect":
+        lines = [
+            "=== ESTADO DE MEMORIA RAM ===",
+            f"Uso actual: {data.get('ram_used_mb', 0)} MB / {data.get('ram_total_mb', 0)} MB ({data.get('ram_used_pct', 0)}%)",
+            f"RAM libre : {data.get('ram_available_mb', 0)} MB",
+            "",
+            "Mayores consumidores actuales:",
+        ]
+        for p in data.get("top_consumers", []):
+            lines.append(f"- {p['name']} ({p['instances']} inst.): {p['memory_mb']} MB")
+        hogs = data.get("detected_hogs") or []
+        lines.append("")
+        if not hogs:
+            lines.append("No se detectaron procesos secundarios prescindibles de la lista.")
+        else:
+            lines.append("Procesos en segundo plano reducibles detectados:")
+            for h in hogs:
+                lines.append(
+                    f"- {h['process_name']} ({h['label']}) [{h['risk']}]: {h['memory_mb']} MB"
+                )
+        return "\n".join(lines)
+
+    dry = data.get("dry_run", True)
+    lines = [
+        "=== OPTIMIZACION DE MEMORIA RAM ===",
+        f"Modo: {'Simulacion (dry-run)' if dry else 'Aplicado'}",
+        f"RAM libre antes : {data.get('before_available_mb', 0)} MB (uso {data.get('before_used_pct', 0)}%)",
+    ]
+    if not dry:
+        lines.append(
+            f"RAM libre ahora : {data.get('after_available_mb', 0)} MB (uso {data.get('after_used_pct', 0)}%)"
+        )
+        lines.append(f"RAM recuperada  : {data.get('reclaimed_mb', 0)} MB (procesos recortados: {data.get('trimmed_processes', 0)})")
+    hogs = data.get("stopped_hogs") or []
+    if hogs:
+        lines.append("Procesos secundarios cerrados/simulados:")
+        for h in hogs:
+            lines.append(f"- {h['process_name']} ({h['label']}, {h['memory_mb']} MB): {h['status']}")
+    srvs = data.get("stopped_services") or []
+    if srvs:
+        lines.append(f"Servicios liberadores de RAM detenidos: {', '.join(srvs)}")
+    return "\n".join(lines)

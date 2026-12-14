@@ -12,6 +12,7 @@ from optimizerso.backends import get_backend
 from optimizerso.backends.base import PlatformBackend
 from optimizerso.cleaner import JunkCleaner
 from optimizerso.gpu_drivers import GpuDriverOptimizer
+from optimizerso.memory import MemoryOptimizer
 from optimizerso.models import RiskLevel
 from optimizerso.orphans import OrphanScanner
 from optimizerso.overlays import OverlayOptimizer
@@ -153,6 +154,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_bloat_rm.add_argument("--risk", choices=["safe", "moderate"], default="safe")
     p_bloat_rm.add_argument("--deprovision", action="store_true", help="Evita reinstalacion en nuevos usuarios.")
     p_bloat_rm.add_argument("--apply", action="store_true", help="Desinstala realmente.")
+
+    # ram
+    p_ram = sub.add_parser("ram", help="Analiza consumidores de RAM y libera memoria.")
+    ram_sub = p_ram.add_subparsers(dest="ram_cmd", required=True)
+    p_ram_insp = ram_sub.add_parser("inspect", help="Muestra uso de RAM y top procesos.")
+    p_ram_insp.add_argument("--top", type=int, default=12)
+    p_ram_opt = ram_sub.add_parser("optimize", help="Recorta working sets y cierra procesos prescindibles.")
+    p_ram_opt.add_argument("--risk", choices=["safe", "moderate"], default="safe")
+    p_ram_opt.add_argument("--no-hogs", action="store_true", help="No cerrar procesos secundarios.")
+    p_ram_opt.add_argument("--no-sysmain", action="store_true", help="No detener SysMain.")
+    p_ram_opt.add_argument("--apply", action="store_true", help="Aplica la liberacion real.")
 
     return parser
 
@@ -360,6 +372,25 @@ def run_cli(
                 args.json,
                 lambda d: human_fmt.format_bloat(d, "remove"),
             )
+            return 0
+
+    if args.command == "ram":
+        mem = MemoryOptimizer(be)
+        if args.ram_cmd == "inspect":
+            _print_output(
+                mem.inspect(top_n=args.top),
+                args.json,
+                lambda d: human_fmt.format_ram(d, "inspect"),
+            )
+            return 0
+        if args.ram_cmd == "optimize":
+            res = mem.optimize(
+                stop_hogs=not args.no_hogs,
+                max_risk=RiskLevel(args.risk),
+                stop_sysmain=not args.no_sysmain,
+                dry_run=not args.apply,
+            )
+            _print_output(res, args.json, lambda d: human_fmt.format_ram(d, "optimize"))
             return 0
 
     return 1

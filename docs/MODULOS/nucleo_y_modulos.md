@@ -8,7 +8,7 @@
 - **Fecha de creacion:** 2026-12-14
 - **Ultima modificacion:** 2026-12-14
 - **Estado:** Implementado
-- **Ubicacion en el proyecto:** `src/optimizerso/cleaner.py`, `src/optimizerso/services.py`, `src/optimizerso/turbo.py`, `src/optimizerso/gpu_drivers.py`, `src/optimizerso/overlays.py`, `src/optimizerso/orphans.py`, `src/optimizerso/privacy_bloat.py`, `src/optimizerso/snapshot.py`
+- **Ubicacion en el proyecto:** `src/optimizerso/cleaner.py`, `src/optimizerso/services.py`, `src/optimizerso/turbo.py`, `src/optimizerso/gpu_drivers.py`, `src/optimizerso/overlays.py`, `src/optimizerso/orphans.py`, `src/optimizerso/privacy_bloat.py`, `src/optimizerso/memory.py`, `src/optimizerso/snapshot.py`
 - **Responsable:** Equipo OptimizerSO
 
 ## 2. Problema y necesidad

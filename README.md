@@ -19,6 +19,7 @@ Optimizador de sistema operativo, limpieza de archivos desechables, modo turbo t
 - **Restos de aplicaciones desinstaladas (`orphans`):** Cruza los programas instalados en el registro (`Uninstall`) con `AppData\Local`, `AppData\Roaming` y `ProgramData`, excluyendo carpetas del sistema y de IA (`Microsoft`, `NVIDIA`, `Intel`, `AMD`, `Python`, `huggingface`, `ollama`, etc.), y muestra un listado en `dry-run` con ruta, tamano y fecha de modificacion antes de borrar con `--apply`.
 - **Privacidad, telemetria y permisos (`privacy`):** Desactiva de forma reversible por snapshot metricas de diagnostico (`AllowTelemetry=0`), ID de publicidad, experiencias personalizadas, recoleccion de escritura/contactos, sugerencias del Menu Inicio, historial de actividad, busqueda Bing y ejecucion UWP en segundo plano.
 - **Desinstalacion de apps preinstaladas (`bloat`):** Audita y desinstala bloatware UWP (Cortana, Bing News/Weather, GetHelp, Solitaire, Feedback Hub, Clipchamp, Copilot, etc.) protegiendo Microsoft Store, Terminal y Defender.
+- **Diagnostico y liberacion de RAM (`ram`):** Agrupa los mayores consumidores de memoria por proceso, detecta procesos secundarios prescindibles (`Widgets`, `PhoneLink`, `WebView2`, overlays), detiene `SysMain` y recorta *working sets* para bajar el uso de RAM.
 - **Snapshots y rollback (`snapshots`):** Todo cambio persistente genera un archivo JSON en `datos/snapshots/` para revertir en orden inverso.
 
 ## Uso con doble clic (sin abrir consola)
@@ -36,6 +37,7 @@ En la carpeta [herramientas/](herramientas/) tienes scripts `.bat` listos para e
 - [desactivar_telemetria.bat](herramientas/desactivar_telemetria.bat) — Desactiva telemetria, metricas y permisos de seguimiento (reversible, UAC).
 - [quitar_bloatware_simular.bat](herramientas/quitar_bloatware_simular.bat) — Lista apps preinstaladas innecesarias detectadas.
 - [quitar_bloatware_aplicar.bat](herramientas/quitar_bloatware_aplicar.bat) — Desinstala bloatware seguro de Windows.
+- [liberar_ram.bat](herramientas/liberar_ram.bat) — Recorta memoria RAM y cierra procesos secundarios prescindibles (UAC).
 
 ## Uso rapido por consola
 

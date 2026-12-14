@@ -11,6 +11,7 @@ from optimizerso import human_fmt
 from optimizerso.backends.base import PlatformBackend
 from optimizerso.cleaner import JunkCleaner
 from optimizerso.gpu_drivers import GpuDriverOptimizer
+from optimizerso.memory import MemoryOptimizer
 from optimizerso.models import RiskLevel
 from optimizerso.orphans import OrphanScanner
 from optimizerso.overlays import OverlayOptimizer
@@ -87,6 +88,7 @@ class InteractiveMenu:
             self.say("  6. Privacidad, telemetria y permisos de Windows")
             self.say("  7. Modo Turbo temporal y optimizacion GPU / Drivers IA")
             self.say("  8. Snapshots y restauracion de cambios (Rollback)")
+            self.say("  9. Memoria RAM (ver top consumidores y liberar memoria)")
             if not is_admin:
                 self.say("  A. Reiniciar este menu como Administrador")
             self.say("  0. Salir")
@@ -121,6 +123,8 @@ class InteractiveMenu:
                 self._menu_turbo_and_gpu()
             elif opt == "8":
                 self._menu_snapshots()
+            elif opt == "9":
+                self._menu_ram()
             else:
                 self.say("Opcion no valida.")
 
@@ -445,4 +449,41 @@ class InteractiveMenu:
                         {"snapshot_id": target.snapshot_id, "results": res}, "rollback"
                     )
                 )
+                self._pause()
+
+    def _menu_ram(self) -> None:
+        mem = MemoryOptimizer(self.backend)
+        while True:
+            self.say("\n--- MEMORIA RAM: DIAGNOSTICO Y LIBERACION ---")
+            self.say("  1. Ver uso de RAM y los 12 mayores consumidores actuales")
+            self.say("  2. Liberar RAM segura (recortar memoria + procesos prescindibles [safe])")
+            self.say("  3. Liberar RAM profunda (incl. WebView2/steamwebhelper [moderate] + SysMain)")
+            self.say("  4. Solo recortar memoria de trabajo (sin cerrar ningun proceso)")
+            self.say("  0. Volver al menu principal")
+            opt = self.ask("Elige una opcion: ").strip()
+
+            if opt == "0":
+                return
+            if opt == "1":
+                self.say("\n" + human_fmt.format_ram(mem.inspect(top_n=12), "inspect"))
+                self._pause()
+            elif opt == "2":
+                if self._confirm("¿Recortar memoria y cerrar procesos secundarios seguros (Widgets, PhoneLink, Overlays)?"):
+                    res = mem.optimize(
+                        stop_hogs=True, max_risk=RiskLevel.SAFE, stop_sysmain=True, dry_run=False
+                    )
+                    self.say("\n" + human_fmt.format_ram(res, "optimize"))
+                    self._pause()
+            elif opt == "3":
+                if self._confirm("¿Liberacion profunda (cierra tambien WebView2/steamwebhelper y detiene SysMain)?"):
+                    res = mem.optimize(
+                        stop_hogs=True, max_risk=RiskLevel.MODERATE, stop_sysmain=True, dry_run=False
+                    )
+                    self.say("\n" + human_fmt.format_ram(res, "optimize"))
+                    self._pause()
+            elif opt == "4":
+                res = mem.optimize(
+                    stop_hogs=False, max_risk=RiskLevel.SAFE, stop_sysmain=False, dry_run=False
+                )
+                self.say("\n" + human_fmt.format_ram(res, "optimize"))
                 self._pause()
