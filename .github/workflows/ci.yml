@@ -1,0 +1,28 @@
+name: CI - Pruebas y Auditoria Documental
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-docs:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ejecutar suite de pruebas unitarias e integracion
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = "src"
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Auditar estandar documental (ASCII y enlaces)
+        run: python herramientas/auditar_docs.py

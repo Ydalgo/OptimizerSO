@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "optimizerso"
+version = "0.1.0"
+description = "Optimizador de sistema operativo, limpieza de archivos desechables, modo turbo temporal y ajuste de drivers/GPU para cargas de IA."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+optimizerso = "optimizerso.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

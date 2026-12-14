@@ -1,0 +1,44 @@
+# === Zonas locales no versionadas (Estandar de Proyectos) ===
+runtime/
+binarios/
+datos/
+compilaciones/
+dist/
+build/
+
+# === Entornos virtuales y gestores de paquetes ===
+.venv/
+venv/
+env/
+node_modules/
+*.egg-info/
+
+# === Bases de datos, logs y artefactos temporales ===
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.part
+*.tmp
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# === Secretos y credenciales (nunca subir a Git) ===
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+credentials*
+secrets*
+
+# === Editores y sistema operativo ===
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
