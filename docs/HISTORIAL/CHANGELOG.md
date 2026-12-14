@@ -16,4 +16,5 @@
 - Modulo `OrphanScanner` (`orphans.py`), CLI `orphans audit`/`clean` y lanzador `buscar_restos_apps.bat` para detectar restos de aplicaciones desinstaladas excluyendo sistema e IA.
 - Modulo `PrivacyBloatOptimizer` (`privacy_bloat.py`), comandos `privacy`/`bloat` y scripts `.bat` (`desactivar_telemetria.bat`, `quitar_bloatware_simular.bat`, `quitar_bloatware_aplicar.bat`).
 - Formateador en lenguaje natural (`human_fmt.py`) para todos los comandos y menus interactivos cuando no se usa `--json`.
+- Menu interactivo completo por secciones (`tui.py` / `optimizerso menu` / `lanzar_menu.bat`) con submenus accionables para limpiar, desinstalar por numero, aplicar Modo Turbo, GPU IA y revertir snapshots.
 - Suite de pruebas automatizadas (`tests/`) y script de auditoria documental (`herramientas/auditar_docs.py`).

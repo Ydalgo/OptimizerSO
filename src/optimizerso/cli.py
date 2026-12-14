@@ -18,6 +18,7 @@ from optimizerso.overlays import OverlayOptimizer
 from optimizerso.privacy_bloat import PrivacyBloatOptimizer
 from optimizerso.services import ServiceOptimizer
 from optimizerso.snapshot import SnapshotManager
+from optimizerso.tui import InteractiveMenu
 from optimizerso.turbo import TurboManager
 
 
@@ -43,7 +44,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"OptimizerSO {__version__}")
     parser.add_argument("--json", action="store_true", help="Imprime salida en formato JSON.")
 
-    sub = parser.add_subparsers(dest="command", required=True)
+    sub = parser.add_subparsers(dest="command", required=False)
+
+    # menu
+    sub.add_parser("menu", help="Abre el menu interactivo completo por secciones.")
 
     # info
     sub.add_parser("info", help="Muestra perfil de hardware, GPUs y estado del sistema.")
@@ -162,6 +166,9 @@ def run_cli(
     args = parser.parse_args(argv)
     be = backend or get_backend()
     sm = snapshot_manager or SnapshotManager()
+
+    if args.command in (None, "menu"):
+        return InteractiveMenu(be, sm).run()
 
     if args.command == "info":
         hw = be.detect_hardware().to_dict()

@@ -25,7 +25,8 @@ Ejecucion verificada sobre el estado actual del repositorio (2026-12-14):
 | `tests/test_overlays.py` | Auditoria de overlays sociales, cierre seguro y rollback de GameDVR | 1/1 OK |
 | `tests/test_orphans.py` | Cruce de registro Uninstall vs AppData/ProgramData, exclusiones y borrado selectivo | 1/1 OK |
 | `tests/test_privacy_and_bloat.py` | Endurecimiento de privacidad/telemetria con rollback y desinstalacion segura AppX | 2/2 OK |
+| `tests/test_tui.py` | Flujo interactivo completo por submenus (deteccion y desinstalacion selectiva) | 1/1 OK |
 
-**Total:** 13 pruebas ejecutadas, 13 superadas (`OK`).
+**Total:** 14 pruebas ejecutadas, 14 superadas (`OK`).
 
 Ademas se verifico la ejecucion en modo solo lectura sobre Windows 11 real con `python -m optimizerso --json info`, confirmando deteccion de CPU, RAM, plan de energia activo, GPU Intel Iris Xe y valores actuales de `TdrDelay`/`HwSchMode`.
