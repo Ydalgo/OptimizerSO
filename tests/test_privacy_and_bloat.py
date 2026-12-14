@@ -65,6 +65,40 @@ class TestPrivacyAndBloat(unittest.TestCase):
             self.assertIn("Microsoft.Copilot", remaining)
             self.assertIn("Microsoft.WindowsStore", remaining)
 
+    def test_browser_ram_and_ai_tweaks_with_rollback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            be = FakePlatformBackend()
+            sm = SnapshotManager(base_dir=Path(tmp))
+            opt = PrivacyBloatOptimizer(be, sm)
+
+            res = opt.apply_browser_ram_and_ai_tweaks(dry_run=False)
+            self.assertIsNotNone(res["snapshot_id"])
+            self.assertEqual(
+                be.read_registry_value(
+                    "HKLM", r"SOFTWARE\Policies\Microsoft\Edge", "StartupBoostEnabled"
+                ),
+                (0, "REG_DWORD"),
+            )
+            self.assertEqual(
+                be.read_registry_value(
+                    "HKLM", r"SOFTWARE\Policies\Microsoft\Edge", "HubsSidebarEnabled"
+                ),
+                (0, "REG_DWORD"),
+            )
+            self.assertEqual(
+                be.read_registry_value(
+                    "HKLM", r"SOFTWARE\Policies\Google\Chrome", "GenAILocalFoundationalModelSettings"
+                ),
+                (1, "REG_DWORD"),
+            )
+
+            sm.rollback(res["snapshot_id"], be, dry_run=False)
+            self.assertIsNone(
+                be.read_registry_value(
+                    "HKLM", r"SOFTWARE\Policies\Microsoft\Edge", "StartupBoostEnabled"
+                )
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

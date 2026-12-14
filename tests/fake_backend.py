@@ -21,6 +21,7 @@ class FakePlatformBackend(PlatformBackend):
             "DiagTrack": {"state": "RUNNING", "startup": "auto"},
             "dmwappushservice": {"state": "STOPPED", "startup": "manual"},
             "SysMain": {"state": "RUNNING", "startup": "auto"},
+            "esrv_svc": {"state": "RUNNING", "startup": "auto"},
             "Fax": {"state": "STOPPED", "startup": "manual"},
         }
         self.drivers: list[DriverPackageInfo] = [
@@ -176,3 +177,7 @@ class FakePlatformBackend(PlatformBackend):
         pkgs = self.list_appx_packages()
         self.appx_packages = [p for p in pkgs if p["full_name"] != package_full_name]
         return len(self.appx_packages) < len(pkgs)
+
+    def shutdown_wsl(self) -> bool:
+        self.wsl_shutdown_called = True
+        return True

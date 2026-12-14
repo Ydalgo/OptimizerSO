@@ -565,3 +565,9 @@ class WindowsBackend(PlatformBackend):
                 timeout=30,
             )
         return code == 0
+
+    def shutdown_wsl(self) -> bool:
+        if not shutil.which("wsl"):
+            return False
+        code, _, _ = self._run(["wsl", "--shutdown"], timeout=20)
+        return code == 0

@@ -143,6 +143,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_priv_apply = priv_sub.add_parser("apply", help="Aplica endurecimiento de privacidad con snapshot.")
     p_priv_apply.add_argument("--risk", choices=["safe", "moderate"], default="safe")
     p_priv_apply.add_argument("--apply", action="store_true", help="Aplica cambios reales.")
+    p_priv_br = priv_sub.add_parser("browsers", help="Desactiva Startup Boost, 2o plano y modos IA de Edge/Chrome.")
+    p_priv_br.add_argument("--apply", action="store_true", help="Aplica cambios reales.")
 
     # bloat
     p_bloat = sub.add_parser("bloat", help="Lista o desinstala apps preinstaladas innecesarias.")
@@ -164,6 +166,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ram_opt.add_argument("--risk", choices=["safe", "moderate"], default="safe")
     p_ram_opt.add_argument("--no-hogs", action="store_true", help="No cerrar procesos secundarios.")
     p_ram_opt.add_argument("--no-sysmain", action="store_true", help="No detener SysMain.")
+    p_ram_opt.add_argument("--wsl", action="store_true", help="Ejecuta wsl --shutdown para liberar RAM de vmmem.")
     p_ram_opt.add_argument("--apply", action="store_true", help="Aplica la liberacion real.")
 
     return parser
@@ -351,6 +354,13 @@ def run_cli(
                 lambda d: human_fmt.format_privacy(d, "apply"),
             )
             return 0
+        if args.priv_cmd == "browsers":
+            _print_output(
+                priv.apply_browser_ram_and_ai_tweaks(dry_run=not args.apply),
+                args.json,
+                lambda d: human_fmt.format_privacy(d, "apply"),
+            )
+            return 0
 
     if args.command == "bloat":
         bloat = PrivacyBloatOptimizer(be, sm)
@@ -388,6 +398,7 @@ def run_cli(
                 stop_hogs=not args.no_hogs,
                 max_risk=RiskLevel(args.risk),
                 stop_sysmain=not args.no_sysmain,
+                shutdown_wsl=args.wsl,
                 dry_run=not args.apply,
             )
             _print_output(res, args.json, lambda d: human_fmt.format_ram(d, "optimize"))

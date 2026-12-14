@@ -115,6 +115,15 @@ def default_windows_services() -> list[ServiceRule]:
             stop_in_turbo=True,
             description="Pausable en modo turbo si no se esta imprimiendo.",
         ),
+        ServiceRule(
+            name="esrv_svc",
+            display_name="Intel Energy Server Service (Telemetria)",
+            category="telemetry",
+            recommended_startup="manual",
+            risk=RiskLevel.MODERATE,
+            stop_in_turbo=True,
+            description="Telemetria de energia Intel que consume ~200-330 MB de RAM en 2o plano.",
+        ),
     ]
 
 

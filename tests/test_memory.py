@@ -20,12 +20,18 @@ class TestMemoryOptimizer(unittest.TestCase):
         self.assertTrue(any(h["process_name"] == "WidgetService.exe" for h in info["detected_hogs"]))
 
         res = mem.optimize(
-            stop_hogs=True, max_risk=RiskLevel.SAFE, stop_sysmain=True, dry_run=False
+            stop_hogs=True,
+            max_risk=RiskLevel.MODERATE,
+            stop_sysmain=True,
+            shutdown_wsl=True,
+            dry_run=False,
         )
         self.assertTrue(be.trimmed)
+        self.assertTrue(res["wsl_shutdown"])
         self.assertIn("WidgetService.exe", be.terminated_processes)
+        self.assertIn("steamwebhelper.exe", be.terminated_processes)
         self.assertIn("SysMain", res["stopped_services"])
-        self.assertNotIn("steamwebhelper.exe", be.terminated_processes)
+        self.assertIn("esrv_svc", res["stopped_services"])
 
 
 if __name__ == "__main__":

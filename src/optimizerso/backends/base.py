@@ -90,3 +90,7 @@ class PlatformBackend(ABC):
     @abstractmethod
     def remove_appx_package(self, package_full_name: str, deprovision: bool = False) -> bool:
         """Desinstala un paquete UWP/AppX (y opcionalmente lo desaprovisiona)."""
+
+    @abstractmethod
+    def shutdown_wsl(self) -> bool:
+        """Apaga instancias WSL2 inactivas para liberar RAM reservada (vmmem)."""

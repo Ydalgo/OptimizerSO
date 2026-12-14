@@ -143,6 +143,7 @@ class MemoryOptimizer:
         stop_hogs: bool = True,
         max_risk: RiskLevel = RiskLevel.SAFE,
         stop_sysmain: bool = True,
+        shutdown_wsl: bool = False,
         dry_run: bool = True,
     ) -> dict[str, Any]:
         """Libera memoria recortando working sets y opcionalmente cerrando procesos prescindibles."""
@@ -150,6 +151,7 @@ class MemoryOptimizer:
         before = self.inspect(top_n=10)
         stopped_hogs: list[dict[str, Any]] = []
         stopped_services: list[str] = []
+        wsl_shutdown_done = False
 
         if stop_hogs:
             running_map = {
@@ -181,13 +183,22 @@ class MemoryOptimizer:
                         }
                     )
 
+        target_services: list[str] = []
         if stop_sysmain:
-            st = self.backend.get_service_status("SysMain")
+            target_services.append("SysMain")
+        if max_risk != RiskLevel.SAFE:
+            target_services.append("esrv_svc")
+
+        for svc_name in target_services:
+            st = self.backend.get_service_status(svc_name)
             if st.get("state") == "RUNNING":
                 if dry_run:
-                    stopped_services.append("SysMain (dry-run)")
-                elif self.backend.control_service("SysMain", "stop"):
-                    stopped_services.append("SysMain")
+                    stopped_services.append(f"{svc_name} (dry-run)")
+                elif self.backend.control_service(svc_name, "stop"):
+                    stopped_services.append(svc_name)
+
+        if shutdown_wsl and not dry_run:
+            wsl_shutdown_done = self.backend.shutdown_wsl()
 
         trim_res: dict[str, Any] = {"reclaimed_mb": 0, "trimmed_processes": 0}
         if not dry_run:
@@ -204,4 +215,5 @@ class MemoryOptimizer:
             "trimmed_processes": trim_res.get("trimmed_processes", 0),
             "stopped_hogs": stopped_hogs,
             "stopped_services": stopped_services,
+            "wsl_shutdown": wsl_shutdown_done,
         }

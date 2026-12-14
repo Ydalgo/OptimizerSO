@@ -342,4 +342,6 @@ def format_ram(data: dict[str, Any], cmd: str) -> str:
     srvs = data.get("stopped_services") or []
     if srvs:
         lines.append(f"Servicios liberadores de RAM detenidos: {', '.join(srvs)}")
+    if data.get("wsl_shutdown"):
+        lines.append("WSL2 apagado correctamente (wsl --shutdown).")
     return "\n".join(lines)

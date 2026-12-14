@@ -18,4 +18,5 @@
 - Formateador en lenguaje natural (`human_fmt.py`) para todos los comandos y menus interactivos cuando no se usa `--json`.
 - Menu interactivo completo por secciones (`tui.py` / `optimizerso menu` / `lanzar_menu.bat`) con submenus accionables para limpiar, desinstalar por numero, aplicar Modo Turbo, GPU IA y revertir snapshots.
 - Modulo `MemoryOptimizer` (`memory.py`), comandos `ram inspect`/`optimize`, opcion 9 en el menu TUI y lanzador `liberar_ram.bat`.
+- Politicas reversibles de Edge/Chrome para desactivar Startup Boost, ejecucion en 2o plano y modos IA (`privacy browsers`), servicio `esrv_svc` en `services.py` y apagado opcional de WSL2 (`wsl --shutdown`).
 - Suite de pruebas automatizadas (`tests/`) y script de auditoria documental (`herramientas/auditar_docs.py`).

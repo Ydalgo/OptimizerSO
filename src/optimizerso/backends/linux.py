@@ -75,3 +75,6 @@ class LinuxBackend(PlatformBackend):
 
     def remove_appx_package(self, package_full_name: str, deprovision: bool = False) -> bool:
         raise NotImplementedError("LinuxBackend planificado para Fase 2.")
+
+    def shutdown_wsl(self) -> bool:
+        return False

@@ -453,12 +453,15 @@ class InteractiveMenu:
 
     def _menu_ram(self) -> None:
         mem = MemoryOptimizer(self.backend)
+        priv = PrivacyBloatOptimizer(self.backend, self.sm)
         while True:
             self.say("\n--- MEMORIA RAM: DIAGNOSTICO Y LIBERACION ---")
             self.say("  1. Ver uso de RAM y los 12 mayores consumidores actuales")
             self.say("  2. Liberar RAM segura (recortar memoria + procesos prescindibles [safe])")
-            self.say("  3. Liberar RAM profunda (incl. WebView2/steamwebhelper [moderate] + SysMain)")
+            self.say("  3. Liberar RAM profunda (incl. WebView2/steamwebhelper + SysMain + esrv_svc)")
             self.say("  4. Solo recortar memoria de trabajo (sin cerrar ningun proceso)")
+            self.say("  5. Apagar WSL2 (wsl --shutdown) para liberar RAM de vmmem")
+            self.say("  6. Desactivar Startup Boost, 2o plano y modos IA de Edge/Chrome (con snapshot)")
             self.say("  0. Volver al menu principal")
             opt = self.ask("Elige una opcion: ").strip()
 
@@ -475,7 +478,7 @@ class InteractiveMenu:
                     self.say("\n" + human_fmt.format_ram(res, "optimize"))
                     self._pause()
             elif opt == "3":
-                if self._confirm("¿Liberacion profunda (cierra tambien WebView2/steamwebhelper y detiene SysMain)?"):
+                if self._confirm("¿Liberacion profunda (cierra tambien WebView2/steamwebhelper y detiene SysMain/esrv_svc)?"):
                     res = mem.optimize(
                         stop_hogs=True, max_risk=RiskLevel.MODERATE, stop_sysmain=True, dry_run=False
                     )
@@ -487,3 +490,19 @@ class InteractiveMenu:
                 )
                 self.say("\n" + human_fmt.format_ram(res, "optimize"))
                 self._pause()
+            elif opt == "5":
+                if self._confirm("¿Apagar instancias WSL2 (wsl --shutdown) para liberar RAM de vmmem?"):
+                    res = mem.optimize(
+                        stop_hogs=False,
+                        max_risk=RiskLevel.SAFE,
+                        stop_sysmain=False,
+                        shutdown_wsl=True,
+                        dry_run=False,
+                    )
+                    self.say("\n" + human_fmt.format_ram(res, "optimize"))
+                    self._pause()
+            elif opt == "6":
+                if self._confirm("¿Desactivar Startup Boost, 2o plano y modos IA de Edge/Chrome (requiere Admin)?"):
+                    res = priv.apply_browser_ram_and_ai_tweaks(dry_run=False)
+                    self.say("\n" + human_fmt.format_privacy(res, "apply"))
+                    self._pause()
