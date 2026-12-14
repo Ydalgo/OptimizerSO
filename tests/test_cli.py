@@ -35,6 +35,20 @@ class TestCli(unittest.TestCase):
             drv_payload = json.loads(buf2.getvalue())
             self.assertEqual(len(drv_payload["obsolete_candidates"]), 1)
 
+    def test_human_output_without_json_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            be = FakePlatformBackend()
+            sm = SnapshotManager(base_dir=Path(tmp))
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = run_cli(["info"], backend=be, snapshot_manager=sm)
+            self.assertEqual(rc, 0)
+            text = buf.getvalue()
+            self.assertIn("INFORMACION DEL EQUIPO", text)
+            self.assertIn("NVIDIA GeForce RTX 4090", text)
+            self.assertNotIn('"os_kind"', text)
+
 
 if __name__ == "__main__":
     unittest.main()

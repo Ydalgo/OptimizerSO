@@ -5,9 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from typing import Any
+from typing import Any, Callable
 
-from optimizerso import __version__
+from optimizerso import __version__, human_fmt
 from optimizerso.backends import get_backend
 from optimizerso.backends.base import PlatformBackend
 from optimizerso.cleaner import JunkCleaner
@@ -21,28 +21,18 @@ from optimizerso.snapshot import SnapshotManager
 from optimizerso.turbo import TurboManager
 
 
-def _fmt_bytes(num: int) -> str:
-    val = float(num)
-    for unit in ("B", "KB", "MB", "GB", "TB"):
-        if val < 1024.0:
-            return f"{val:.2f} {unit}"
-        val /= 1024.0
-    return f"{val:.2f} PB"
-
-
-def _print_output(data: Any, as_json: bool) -> None:
+def _print_output(
+    data: Any,
+    as_json: bool,
+    human_formatter: Callable[[Any], str] | None = None,
+) -> None:
     if as_json:
         print(json.dumps(data, indent=2, ensure_ascii=False))
         return
-    if isinstance(data, dict):
-        for k, v in data.items():
-            if isinstance(v, (dict, list)):
-                print(f"{k}:")
-                print(json.dumps(v, indent=2, ensure_ascii=False))
-            else:
-                print(f"{k}: {v}")
-    else:
-        print(data)
+    if human_formatter is not None:
+        print(human_formatter(data))
+        return
+    print(data)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -177,7 +167,7 @@ def run_cli(
         hw = be.detect_hardware().to_dict()
         gpu_opt = GpuDriverOptimizer(be, sm)
         hw["gpu_tuning"] = gpu_opt.inspect_gpu_tuning()
-        _print_output(hw, args.json)
+        _print_output(hw, args.json, human_fmt.format_info)
         return 0
 
     if args.command == "clean":
@@ -189,16 +179,16 @@ def run_cli(
             dry_run=not args.apply,
         )
         data = report.to_dict()
-        data["human_reclaimable"] = _fmt_bytes(report.total_bytes_reclaimable)
-        data["human_freed"] = _fmt_bytes(report.total_bytes_freed)
-        _print_output(data, args.json)
+        data["human_reclaimable"] = human_fmt.fmt_bytes(report.total_bytes_reclaimable)
+        data["human_freed"] = human_fmt.fmt_bytes(report.total_bytes_freed)
+        _print_output(data, args.json, human_fmt.format_clean)
         return 0
 
     if args.command == "services":
         srv = ServiceOptimizer(be, sm)
         if args.services_cmd == "audit":
             res = srv.audit(max_risk=RiskLevel(args.risk))
-            _print_output({"services": res}, args.json)
+            _print_output({"services": res}, args.json, human_fmt.format_services_audit)
             return 0
         if args.services_cmd == "optimize":
             cats = [c.strip() for c in args.categories.split(",") if c.strip()]
@@ -210,27 +200,34 @@ def run_cli(
             _print_output(
                 {"snapshot_id": snap_id, "results": [r.__dict__ for r in res]},
                 args.json,
+                human_fmt.format_services_optimize,
             )
             return 0
 
     if args.command == "turbo":
         turbo = TurboManager(be, sm)
         if args.turbo_cmd == "status":
-            _print_output(turbo.status().to_dict(), args.json)
+            _print_output(
+                turbo.status().to_dict(), args.json, lambda d: human_fmt.format_turbo(d, "status")
+            )
             return 0
         if args.turbo_cmd == "on":
             st = turbo.activate(duration_minutes=args.minutes, dry_run=not args.apply)
-            _print_output(st.to_dict(), args.json)
+            _print_output(st.to_dict(), args.json, lambda d: human_fmt.format_turbo(d, "on"))
             return 0
         if args.turbo_cmd == "off":
             res = turbo.deactivate(dry_run=not args.apply)
-            _print_output(res, args.json)
+            _print_output(res, args.json, lambda d: human_fmt.format_turbo(d, "off"))
             return 0
 
     if args.command == "gpu":
         gpu_opt = GpuDriverOptimizer(be, sm)
         if args.gpu_cmd == "inspect":
-            _print_output(gpu_opt.inspect_gpu_tuning(), args.json)
+            _print_output(
+                gpu_opt.inspect_gpu_tuning(),
+                args.json,
+                lambda d: human_fmt.format_gpu(d, "inspect"),
+            )
             return 0
         if args.gpu_cmd == "ai-tune":
             res = gpu_opt.apply_ai_gpu_profile(
@@ -239,13 +236,21 @@ def run_cli(
                 nvidia_persistence=args.nvidia_pm,
                 dry_run=not args.apply,
             )
-            _print_output(res, args.json)
+            _print_output(res, args.json, lambda d: human_fmt.format_gpu(d, "ai-tune"))
             return 0
         if args.gpu_cmd == "drivers-audit":
-            _print_output(gpu_opt.audit_drivers(gpu_only=True), args.json)
+            _print_output(
+                gpu_opt.audit_drivers(gpu_only=True),
+                args.json,
+                lambda d: human_fmt.format_gpu(d, "drivers-audit"),
+            )
             return 0
         if args.gpu_cmd == "drivers-clean":
-            _print_output(gpu_opt.clean_old_gpu_drivers(dry_run=not args.apply), args.json)
+            _print_output(
+                gpu_opt.clean_old_gpu_drivers(dry_run=not args.apply),
+                args.json,
+                lambda d: human_fmt.format_gpu(d, "drivers-clean"),
+            )
             return 0
 
     if args.command == "snapshots":
@@ -260,17 +265,27 @@ def run_cli(
                 }
                 for s in sm.list_snapshots()
             ]
-            _print_output({"snapshots": snaps}, args.json)
+            _print_output(
+                {"snapshots": snaps},
+                args.json,
+                lambda d: human_fmt.format_snapshots(d, "list"),
+            )
             return 0
         if args.snap_cmd == "rollback":
             res = sm.rollback(args.snapshot_id, be, dry_run=not args.apply)
-            _print_output({"snapshot_id": args.snapshot_id, "results": res}, args.json)
+            _print_output(
+                {"snapshot_id": args.snapshot_id, "results": res},
+                args.json,
+                lambda d: human_fmt.format_snapshots(d, "rollback"),
+            )
             return 0
 
     if args.command == "overlays":
         ov_opt = OverlayOptimizer(be, sm)
         if args.ov_cmd == "audit":
-            _print_output(ov_opt.audit(), args.json)
+            _print_output(
+                ov_opt.audit(), args.json, lambda d: human_fmt.format_overlays(d, "audit")
+            )
             return 0
         if args.ov_cmd == "optimize":
             res = ov_opt.optimize(
@@ -279,13 +294,17 @@ def run_cli(
                 max_risk=RiskLevel(args.risk),
                 dry_run=not args.apply,
             )
-            _print_output(res, args.json)
+            _print_output(res, args.json, lambda d: human_fmt.format_overlays(d, "optimize"))
             return 0
 
     if args.command == "orphans":
         scanner = OrphanScanner(be)
         if args.orp_cmd == "audit":
-            _print_output(scanner.scan(min_age_days=args.min_age_days), args.json)
+            _print_output(
+                scanner.scan(min_age_days=args.min_age_days),
+                args.json,
+                lambda d: human_fmt.format_orphans(d, "audit"),
+            )
             return 0
         if args.orp_cmd == "clean":
             res = scanner.clean(
@@ -294,25 +313,34 @@ def run_cli(
                 min_age_days=args.min_age_days,
                 dry_run=not args.apply,
             )
-            _print_output(res, args.json)
+            _print_output(res, args.json, lambda d: human_fmt.format_orphans(d, "clean"))
             return 0
 
     if args.command == "privacy":
         priv = PrivacyBloatOptimizer(be, sm)
         if args.priv_cmd == "audit":
-            _print_output({"privacy": priv.audit_privacy(max_risk=RiskLevel(args.risk))}, args.json)
+            _print_output(
+                {"privacy": priv.audit_privacy(max_risk=RiskLevel(args.risk))},
+                args.json,
+                lambda d: human_fmt.format_privacy(d, "audit"),
+            )
             return 0
         if args.priv_cmd == "apply":
             _print_output(
                 priv.apply_privacy(max_risk=RiskLevel(args.risk), dry_run=not args.apply),
                 args.json,
+                lambda d: human_fmt.format_privacy(d, "apply"),
             )
             return 0
 
     if args.command == "bloat":
         bloat = PrivacyBloatOptimizer(be, sm)
         if args.bloat_cmd == "audit":
-            _print_output({"bloat_apps": bloat.audit_bloat_apps(max_risk=RiskLevel(args.risk))}, args.json)
+            _print_output(
+                {"bloat_apps": bloat.audit_bloat_apps(max_risk=RiskLevel(args.risk))},
+                args.json,
+                lambda d: human_fmt.format_bloat(d, "audit"),
+            )
             return 0
         if args.bloat_cmd == "remove":
             _print_output(
@@ -323,6 +351,7 @@ def run_cli(
                     dry_run=not args.apply,
                 ),
                 args.json,
+                lambda d: human_fmt.format_bloat(d, "remove"),
             )
             return 0
 

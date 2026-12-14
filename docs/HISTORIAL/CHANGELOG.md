@@ -15,4 +15,5 @@
 - Modulo `OverlayOptimizer` (`overlays.py`) e integracion con `TurboManager` para auditar/cerrar capas sociales y overlays (Steam, Epic Games, EOS, Xbox Game Bar, NVIDIA) y desactivar GameDVR de forma reversible.
 - Modulo `OrphanScanner` (`orphans.py`), CLI `orphans audit`/`clean` y lanzador `buscar_restos_apps.bat` para detectar restos de aplicaciones desinstaladas excluyendo sistema e IA.
 - Modulo `PrivacyBloatOptimizer` (`privacy_bloat.py`), comandos `privacy`/`bloat` y scripts `.bat` (`desactivar_telemetria.bat`, `quitar_bloatware_simular.bat`, `quitar_bloatware_aplicar.bat`).
+- Formateador en lenguaje natural (`human_fmt.py`) para todos los comandos y menus interactivos cuando no se usa `--json`.
 - Suite de pruebas automatizadas (`tests/`) y script de auditoria documental (`herramientas/auditar_docs.py`).
